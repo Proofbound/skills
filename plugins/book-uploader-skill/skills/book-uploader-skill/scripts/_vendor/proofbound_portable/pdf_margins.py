@@ -112,7 +112,7 @@ class MarginReport:
                 notes.append(
                     f"Content crosses KDP's {hits[0].limit_in:g}in "
                     f"{edge}-margin minimum on pages {pages}; KDP will "
-                    "reject this interior. Fix the overflowing table or figure "
+                    "reject this interior. Fix the overflowing table, figure, or code "
                     "and re-render."
                 )
         for edge in _EDGES:

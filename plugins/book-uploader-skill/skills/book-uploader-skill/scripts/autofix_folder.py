@@ -114,7 +114,6 @@ def build_quarto_yml(
     book: dict = {
         "title": title,
         "author": author,
-        "date": date.today().isoformat(),
         "search": True,
         "chapters": book_chapters,
     }
@@ -162,7 +161,6 @@ def build_cc_config(
     config: dict = {
         "title": title,
         "author": author,
-        "date": today,
         "year": today[:4],
         "page_count": 0,
     }

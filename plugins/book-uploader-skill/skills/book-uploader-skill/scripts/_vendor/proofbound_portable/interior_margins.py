@@ -54,9 +54,17 @@ def required_gutter_in(page_count: int) -> float:
     return MAX_GUTTER_IN
 
 
-def estimate_page_count(source_words: int) -> int:
-    """Estimated rendered page count for *source_words* words of qmd+bib source."""
-    return max(1, math.ceil(source_words / WORDS_PER_PAGE * ESTIMATE_SAFETY))
+def estimate_page_count(source_words: int, page_ratio: float = 1.0) -> int:
+    """Estimated rendered page count for *source_words* words of qmd+bib source.
+
+    *page_ratio* scales the estimate for a body-text size other than the
+    calibrated normal one (``font_size.FONT_SIZES[...]["page_ratio"]``), so a
+    Large Print book is tiered for its real length rather than under-tiered
+    into a second, corrective render.
+    """
+    return max(
+        1, math.ceil(source_words / WORDS_PER_PAGE * ESTIMATE_SAFETY * page_ratio)
+    )
 
 
 def inner_margin_for(estimated_pages: int) -> float:

@@ -11,9 +11,13 @@ responses. Its output never touches the stored file.
 
 from __future__ import annotations
 
+import re
+
 import yaml
 
 _FENCE = "---"
+_H1 = re.compile(r"^#[ \t]+(?P<text>.*?)[ \t]*\r?\n?$")
+_H1_ATTRS = re.compile(r"[ \t]*\{[^{}]*\}[ \t]*$")
 
 
 def split_frontmatter(qmd_text: str) -> tuple[str, str]:
@@ -113,3 +117,55 @@ def _strip_fences(header_raw: str) -> str | None:
         if lines[i].rstrip("\r") == _FENCE:
             return "\n".join(lines[1:i])
     return None
+
+
+def split_section(qmd_text: str) -> tuple[str, str, str]:
+    """Split a front/back-matter ``.qmd`` into ``(prefix, title, body)``.
+
+    ``prefix`` is the verbatim front matter plus the leading H1 line (and any
+    blank lines around it) when one is present, so ``prefix + body`` always
+    equals ``qmd_text``. An editor that rewrites only ``body`` therefore cannot
+    disturb the heading or its attributes: dropping ``{.unnumbered}`` from a
+    Preface would turn it into chapter 1 and renumber the book.
+
+    ``title`` is the H1 text without its trailing ``{...}`` attributes, falling
+    back to the front-matter ``title`` (imported books have no H1). Only the
+    first non-blank line is considered an H1, so a ``#`` line inside a code
+    block or later in the text is never mistaken for the heading.
+    """
+    header_raw, rest = split_frontmatter(qmd_text)
+    lines = rest.splitlines(keepends=True)
+
+    i = 0
+    while i < len(lines) and not lines[i].strip():
+        i += 1
+
+    if i < len(lines):
+        match = _H1.match(lines[i])
+        if match:
+            title = _H1_ATTRS.sub("", match.group("text")).strip()
+            j = i + 1
+            while j < len(lines) and not lines[j].strip():
+                j += 1
+            prefix = header_raw + "".join(lines[:j])
+            return (
+                prefix,
+                title or parse_header_title(header_raw),
+                qmd_text[len(prefix) :],
+            )
+
+    return header_raw, parse_header_title(header_raw), rest
+
+
+def join_section(prefix: str, body: str) -> str:
+    """Rejoin a ``split_section`` prefix with a new body.
+
+    The body is stored with a single trailing newline; an unterminated prefix
+    (an H1 as the file's last line, no newline) gets one so the body does not
+    run into the heading.
+    """
+    if body and not body.endswith("\n"):
+        body += "\n"
+    if prefix and body and not prefix.endswith("\n"):
+        prefix += "\n"
+    return prefix + body
