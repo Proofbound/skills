@@ -2,7 +2,7 @@
 name: book-uploader-skill
 description: Upload a local Quarto project or loose .qmd chapters to a ProofBound account (validates, fixes config, scans secrets, renders if no PDF). Triggers - upload to ProofBound, import a Quarto project.
 license: ProofBound Source-Available License (see LICENSE)
-version: 0.1.16
+version: 0.1.17
 ---
 
 # ProofBound Book Uploader Skill
@@ -223,7 +223,7 @@ Step 3 also prints any `warnings` the server returned. Beyond the provenance not
 Surface them — the server cannot reach the user, and this script is the only party that can
 tell them their author files were altered.
 
-Show the user the dashboard URL on success: `https://app.proofbound.com/books/<book_id>`.
+Show the user the dashboard URL on success: `https://app.proofbound.com/library/<book_id>`.
 
 ---
 

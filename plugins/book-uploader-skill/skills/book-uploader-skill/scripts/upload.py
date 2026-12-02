@@ -51,7 +51,7 @@ from _quarto_output import (
 from _render_policy_check import check_render_policy, format_refusal
 from _upload_plan import ALLOWED_EXTENSIONS, SymlinkEscapeError, iter_upload_files  # noqa: F401 — re-exported
 
-DASHBOARD_BASE = "https://app.proofbound.com/books"
+DASHBOARD_BASE = "https://app.proofbound.com/library"
 UPLOAD_TIMEOUT = 180
 # Render submission is quick (returns 202); the render runs server-side.
 RENDER_SUBMIT_TIMEOUT = 60
