@@ -25,6 +25,13 @@ from proofbound_portable.upload import (  # noqa: E402
     is_excluded_project_path,
 )
 
+# Top-level directories that never ship. ``materials/`` is where a title keeps what
+# the book was written FROM (research dossiers, per-dossier bibliographies, status and
+# drafting notes): inputs, not the manuscript, and nothing the renderer reads -- the
+# book's own ``references.bib`` and images live outside it. It is a client-side rule,
+# matched at the project root only, so a nested ``images/materials/`` still ships.
+CLIENT_EXCLUDE_TOP_DIRS = frozenset({"materials"})
+
 
 class SymlinkEscapeError(ValueError):
     """A file in the upload resolves (via a symlink) to a path outside the project."""
@@ -49,7 +56,8 @@ def iter_upload_files(project_path: Path, pdf_path: Path | None) -> Iterator[tup
     """Yield ``(file_path, project-relative path)`` for every file the zip ships.
 
     The allowlisted source tree, with build-output dirs (the standard
-    ``_book/``/``docs/`` plus any custom ``project.output-dir``) skipped, then
+    ``_book/``/``docs/`` plus any custom ``project.output-dir``) and the top-level
+    ``materials/`` directory (:data:`CLIENT_EXCLUDE_TOP_DIRS`) skipped, then
     *pdf_path* once at its relative path when given (upload path; ``None`` is the
     render path, where the server renders the source). Raises
     :class:`SymlinkEscapeError` for a file whose real path leaves the project.
@@ -64,6 +72,7 @@ def iter_upload_files(project_path: Path, pdf_path: Path | None) -> Iterator[tup
             for d in dirs
             if not d.startswith(".")
             and d not in DEFAULT_EXCLUDE_DIRS
+            and not (not root_rel.parts and d in CLIENT_EXCLUDE_TOP_DIRS)
             and not is_output_path((*root_rel.parts, d), output_names)
         ]
         for filename in files:
