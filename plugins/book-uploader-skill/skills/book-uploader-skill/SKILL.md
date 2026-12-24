@@ -2,7 +2,7 @@
 name: book-uploader-skill
 description: Upload a local Quarto project or loose .qmd chapters to a ProofBound account (validates, fixes config, scans secrets, renders if no PDF). Triggers - upload to ProofBound, import a Quarto project.
 license: ProofBound Source-Available License (see LICENSE)
-version: 0.1.17
+version: 0.1.18
 ---
 
 # ProofBound Book Uploader Skill
@@ -176,7 +176,7 @@ Returns a list of suspicious files with reason tags:
 }
 ```
 
-The upload zip is built from an **allowlist** (the server's own `ALLOWED_EXTENSIONS`, imported from the vendored `proofbound_portable.upload`): only source/config text (`.qmd .md .yml .yaml .bib .csl .json .txt .csv .tsv`) and book assets (`.pdf .png .jpg .jpeg .svg .eps .css .ttf .otf`) are included, plus the rendered PDF. Build-output dirs (`_book/`, `docs/`, or a custom `project.output-dir`) and excluded dirs (`.git`, `.venv`, `node_modules`, …) are skipped. The server independently re-validates and **rejects** any disallowed file type, oversized entry, symlink, or zip-slip path.
+The upload zip is built from an **allowlist** (the server's own `ALLOWED_EXTENSIONS`, imported from the vendored `proofbound_portable.upload`): only source/config text (`.qmd .md .yml .yaml .bib .csl .json .txt .csv .tsv`) and book assets (`.pdf .png .jpg .jpeg .svg .eps .css .ttf .otf`) are included, plus the rendered PDF. Build-output dirs (`_book/`, `docs/`, or a custom `project.output-dir`) and excluded dirs (`.git`, `.venv`, `node_modules`, …) are skipped, and so is a top-level `materials/` directory (the research and notes a book was written from; a nested `images/materials/` still ships). The server independently re-validates and **rejects** any disallowed file type, oversized entry, symlink, or zip-slip path.
 
 Because of the allowlist, a stray `.env` (no recognized extension) is **not** uploaded. The security scan is still worth running so the user knows what's in the folder — but a `credentials.json` _would_ match `.json` and ship. Confirm before proceeding if any findings are present:
 
