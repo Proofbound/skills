@@ -2,7 +2,7 @@
 name: book-uploader-skill
 description: Upload a local Quarto project or loose .qmd chapters to a ProofBound account (validates, fixes config, scans secrets, renders if no PDF). Triggers - upload to ProofBound, import a Quarto project.
 license: ProofBound Source-Available License (see LICENSE)
-version: 0.1.18
+version: 0.1.19
 ---
 
 # ProofBound Book Uploader Skill
@@ -176,7 +176,7 @@ Returns a list of suspicious files with reason tags:
 }
 ```
 
-The upload zip is built from an **allowlist** (the server's own `ALLOWED_EXTENSIONS`, imported from the vendored `proofbound_portable.upload`): only source/config text (`.qmd .md .yml .yaml .bib .csl .json .txt .csv .tsv`) and book assets (`.pdf .png .jpg .jpeg .svg .eps .css .ttf .otf`) are included, plus the rendered PDF. Build-output dirs (`_book/`, `docs/`, or a custom `project.output-dir`) and excluded dirs (`.git`, `.venv`, `node_modules`, …) are skipped, and so is a top-level `materials/` directory (the research and notes a book was written from; a nested `images/materials/` still ships). The server independently re-validates and **rejects** any disallowed file type, oversized entry, symlink, or zip-slip path.
+The upload zip is built from an **allowlist** (the server's own `ALLOWED_EXTENSIONS`, imported from the vendored `proofbound_portable.upload`): only source/config text (`.qmd .md .yml .yaml .bib .csl .json .txt .csv .tsv`) and book assets (`.pdf .png .jpg .jpeg .svg .eps .css .ttf .otf`) are included, plus the rendered PDF. Build-output dirs (`_book/`, `docs/`, or a custom `project.output-dir`) and excluded dirs (`.git`, `.venv`, `node_modules`, …) are skipped, and so is a top-level `materials/` directory (the research and notes a book was written from; a nested `images/materials/` still ships). The server independently re-validates and **rejects** any disallowed file type, oversized entry, symlink, zip-slip path, or unsafe file or folder name (see [Failure Modes](#failure-modes); `validate_folder.py` does not check names).
 
 Because of the allowlist, a stray `.env` (no recognized extension) is **not** uploaded. The security scan is still worth running so the user knows what's in the folder — but a `credentials.json` _would_ match `.json` and ship. Confirm before proceeding if any findings are present:
 
@@ -254,8 +254,8 @@ The folder is not upload-ready:
 **No PDF** (informational, not an error): the script ships the source and the
 server renders it. A large book can take over 30 minutes, longer than a
 foreground Bash call allows (10 minutes at most), so when Claude runs this, run
-it in the **background** and read its output when it finishes. Expect a wait while it polls; a `failed` status prints
-the server's render diagnostic (usually a LaTeX/Quarto error in the source).
+it in the **background** and read its output when it finishes. Expect a wait while it polls; a `failed` status prints a
+short reason from the server (for a typesetting error, the kind of LaTeX problem and, when it can be told, the chapter file), usually with a reference code, never the LaTeX log or a line number. Fix what it names and re-run; to find the exact line, render locally with `quarto render --to pdf`, or have the user quote the reference code to ProofBound support.
 The script waits up to 40 minutes (above the server's 2040s render cap, which includes the corrective gutter re-render); if it stops waiting, the render may still
 finish on the server, so check the dashboard link it prints.
 
@@ -267,6 +267,14 @@ Wait for it to finish (poll its dashboard entry), then re-run.
 - `401` — not logged in or token expired: run `upload.py login`
 - `upload.py run` refuses locally, before any network call, with the same render-policy findings (exit 1, every finding listed). The server answers `422 render_config_forbidden` for the same projects.
 - `422` — invalid project (missing `_quarto.yml`/`cc-config.yml`, no `.qmd`, a disallowed file type, or — for the upload path only — no PDF) — re-run validate/auto-fix
+- `422` — bad file or folder name; `detail` quotes the path. Tell the user which one, rename it, update every reference to it (the `_quarto.yml` chapter list, image links), and re-run. The server stops at the first bad name, so check the others too. Japanese, Chinese and accented names are fine; do not rename them for that alone. The server rejects a path with:
+  - a backslash or a colon
+  - a tab, newline or other control character
+  - a character that looks like a slash (such as `／`, `⁄`, `∕` or `℅`)
+  - an invisible character (such as a zero-width space, soft hyphen or right-to-left override)
+  - a folder or file name ending in a dot or a space, or made only of dot-like characters (such as `…`)
+  - more than 255 characters or 10 levels in one path
+- `422` — unusable author file; `detail` names it. If both `author.jpg` and `author.png` exist, keep one. A photo that is empty, over 5 MB, or not really JPEG or PNG: replace it with a real JPEG or PNG of 5 MB or less (re-export the image; changing the extension does not convert it), or remove it. An `author.md` or photo that cannot be read: fix the file's permissions, or remove it.
 - `413` — the zip or a file exceeds the size caps (upload 80 MB body / render 25 MB; 80 MB/file, 150 MB total decompressed)
 - `429` — a render is already in progress for this account (render path only)
 
