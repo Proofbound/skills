@@ -267,8 +267,8 @@ A complete print-ready cover consists of three sections:
 
 - **Position**: Left third of cover PDF
 - **Dimensions**: 6" × 9" (trim) + 0.125" bleed on left, top, bottom
-- **Content**: Book description, author bio, ISBN barcode
-- **Barcode Position**: Bottom right corner, 0.5" from trim edges
+- **Content**: Book description, author bio
+- **ISBN barcode**: Drawn near the bottom right of the back cover only when the ISBN barcode option is on for the book (limited rollout). Otherwise the cover has no barcode; leave KDP's "cover has a barcode" box unticked and KDP adds its own
 - **Safe zone**: Keep text 0.25" from trim edges
 
 ---
@@ -357,7 +357,7 @@ Proofbound generates print-ready covers using:
 1. **Artwork Generation**: AI-generated cover images via Ideogram/DALL-E
 2. **Text Overlay**: Title, subtitle, author overlaid on artwork
 3. **Spine Calculation**: Automatic based on PDF page count
-4. **KDP PDF**: Optimized for Amazon KDP (includes barcode placeholder)
+4. **KDP PDF**: Optimized for Amazon KDP (ISBN barcode only when that option is on)
 5. **Lulu PDF**: Optimized for Lulu (follows API specs)
 
 **Files Generated**:

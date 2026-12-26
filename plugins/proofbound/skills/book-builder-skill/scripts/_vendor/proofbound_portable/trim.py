@@ -49,3 +49,8 @@ TRIM_SIZES: dict[str, dict[str, object]] = {
     },
 }
 DEFAULT_TRIM_SIZE = "6x9"
+
+# Policy number, not a measurement: the longest fenced-code line (in characters) the
+# craft guide asks authors for on the 4.5in 6x9 text block at the template's code font.
+# Served through the craft guide; bead b7r4.5 (pb-code-wrap) may later re-point it.
+CODE_LINE_MAX_CHARS_6X9 = 55
