@@ -10,8 +10,8 @@ both reach ``quarto render``, so this module decides what a project may contain.
 Two kinds of finding, with two reactions:
 
 * **Configuration** (:func:`find_config_violations`) — execution hooks, foreign
-  filters, non-allowlisted engines, path values that leave the project. Always a
-  rejection: stripping would silently change the book.
+  filters, non-allowlisted engines, non-Markdown readers, path values that leave
+  the project. Always a rejection: stripping would silently change the book.
 * **Content** (:func:`find_content_violations`) — disallowed shortcodes and
   executable code cells in manuscript text. Rejected at client intake, where the
   author can fix them, and *neutralized* (:func:`neutralize_caller_content`) at
@@ -81,6 +81,14 @@ ALLOWED_ENGINES: frozenset[str] = frozenset({"markdown"})
 
 #: ``cite-method`` values; natbib/biblatex hand the bibliography to bibtex/biber.
 ALLOWED_CITE_METHODS: frozenset[str] = frozenset({"citeproc"})
+
+#: Readers a project may select with ``from:`` / ``reader:``: Pandoc's Markdown
+#: family, plus extensions. Pandoc's rst, latex and org readers include host files
+#: by their own syntax, so any other reader is a file-read channel into the book.
+MARKDOWN_READER = re.compile(
+    r"(?:markdown(?:_strict|_phpextra|_mmd|_github)?|gfm|commonmark(?:_x)?)"
+    r"(?:[+-][a-z0-9_]+)*"
+)
 
 #: The filter files ProofBound itself writes and registers (``pdf_headers``).
 MANAGED_FILTER_PATHS: frozenset[str] = frozenset(
@@ -504,6 +512,15 @@ def _config_problems(
         if key == "engine":
             if not isinstance(value, str) or value.strip() not in ALLOWED_ENGINES:
                 yield dotted, f"engine {value!r} executes code on the render host"
+            continue
+        if key in {"from", "reader"}:
+            if value is not None and not (
+                isinstance(value, str) and MARKDOWN_READER.fullmatch(value.strip())
+            ):
+                yield (
+                    dotted,
+                    f"reader {value!r} is not allowed; only Markdown readers are",
+                )
             continue
         if key == "cite-method":
             if not isinstance(value, str) or value.strip() not in ALLOWED_CITE_METHODS:

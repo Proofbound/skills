@@ -2,7 +2,7 @@
 name: book-uploader-skill
 description: Upload a local Quarto project or loose .qmd chapters to a ProofBound account (validates, fixes config, scans secrets, renders if no PDF). Triggers - upload to ProofBound, import a Quarto project.
 license: ProofBound Source-Available License (see LICENSE)
-version: 0.1.19
+version: 0.1.20
 ---
 
 # ProofBound Book Uploader Skill
@@ -75,7 +75,7 @@ The script returns a structured report:
 }
 ```
 
-`blockers` also lists every render-policy finding as `file: key: reason`: project settings or text that ask the renderer to run commands, load code or read files outside the project (`pre-render`/`post-render`, non-managed `filters`, `engines`, a `pdf-engine` other than xelatex/pdflatex, `pdf-engine-opts`, `latex-makeindex`, `_extensions/`, executable code cells, `{{< env >}}`/`{{< embed >}}`/unknown shortcodes, path options that leave the project). They are the server's own rules, run on exactly the files the upload ships. Have the user remove or rewrite each one; there is no override.
+`blockers` also lists every render-policy finding as `file: key: reason`: project settings or text that ask the renderer to run commands, load code or read files outside the project (`pre-render`/`post-render`, non-managed `filters`, `engines`, a `pdf-engine` other than xelatex/pdflatex, a `from`/`reader` that is not a Markdown reader, `pdf-engine-opts`, `latex-makeindex`, `_extensions/`, executable code cells, `{{< env >}}`/`{{< embed >}}`/unknown shortcodes, path options that leave the project). They are the server's own rules, run on exactly the files the upload ships. Have the user remove or rewrite each one; there is no override.
 
 `warnings` also lists table-rule findings as `path/x.qmd:LINE: ...` for every `.qmd` the upload ships (not just `chapters/`); a bare `<table>` warns that the PDF drops it (use a pipe table or a ` ```{=html} ` fence); tables
 the renderer cannot fit (`N-column table ... consider transposing`; offer to
